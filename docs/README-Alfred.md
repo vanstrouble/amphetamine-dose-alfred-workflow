@@ -1,0 +1,49 @@
+# Amphetamine Dose
+
+Start, stop, and time [Amphetamine](https://apps.apple.com/us/app/amphetamine/id937984704?mt=12) sessions from Alfred.
+
+> Amphetamine must be installed and running.
+
+## Usage
+
+### Toggle
+
+Keeps your Mac awake indefinitely. Run it again to end the session.
+
+![Toggle command](images/dose.png)
+
+Keyword: `dose`
+
+### Timed sessions
+
+Set a duration or a time of day, or check and end the active session.
+
+![Timed session command](images/ams.png)
+
+Keyword: `ams`
+
+| Command | Result |
+|---|---|
+| `ams 15` | 15 minutes |
+| `ams 2h` | 2 hours |
+| `ams 1 30` | 1 hour and 30 minutes |
+| `ams 9:30` | Until the next 9:30 |
+| `ams 8am` | Until 8:00 AM |
+| `ams 11:40pm` | Until 11:40 PM |
+| `ams i` | Indefinitely |
+| `ams s` | Show session status |
+| `ams d` | End the current session |
+
+Both 12-hour and 24-hour formats are supported.
+
+Hold <kbd>⌘</kbd> with either command to let the display sleep during the session.
+
+## Configuration
+
+- **Time format:** 12-hour (AM/PM) or 24-hour.
+- **Allow display sleep:** let the display sleep by default.
+- **Notifications:** optionally show a notification when a session starts or ends.
+
+---
+
+Created by **Pedro Vázquez** (vanstrouble).
