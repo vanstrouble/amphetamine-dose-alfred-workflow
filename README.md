@@ -1,4 +1,4 @@
-# <img src="img/dose-logo.png" alt="Amphetamine Dose Alfred Workflow Icon" width="45" align="center"/> Amphetamine Dose | Alfred Workflow
+# <img src="docs/img/dose-logo.png" alt="Amphetamine Dose Alfred Workflow Icon" width="45" align="center"/> Amphetamine Dose | Alfred Workflow
 
 Control the [Amphetamine app](https://apps.apple.com/us/app/amphetamine/id937984704?mt=12) straight from Alfred. Start or stop sessions and set how long your Mac should stay awake, all without lifting your hands from the keyboard.
 
@@ -13,7 +13,7 @@ Control the [Amphetamine app](https://apps.apple.com/us/app/amphetamine/id937984
 
 ### Toggle Amphetamine on or off (`dose`)
 
-<img src="img/dose.png" alt="Alfred toggle Amphetamine image" width="550"/>
+<img src="docs/img/dose.png" alt="Alfred toggle Amphetamine image" width="550"/>
 
 Use the `dose` keyword to toggle Amphetamine on or off and prevent macOS from sleeping.
 
@@ -23,7 +23,7 @@ Hold **Command (⌘)** to allow the display to sleep during the session.
 
 ### All-in-one command (`ams`)
 
-<img src="img/ams.png" alt="Alfred toggle Amphetamine image" width="550"/>
+<img src="docs/img/ams.png" alt="Alfred toggle Amphetamine image" width="550"/>
 
 The `ams` command lets you keep your Mac awake for a specific duration or until a set time, directly from Alfred. It also shows a clear status indicator so you always know whether a session is active.
 
@@ -32,7 +32,7 @@ The `ams` command lets you keep your Mac awake for a specific duration or until 
 - Natural language support for durations and times.
 - Clear status display: see whether Amphetamine is active or inactive at a glance.
 
-<img src="img/ams-minutes.png" alt="Alfred set Amphetamine duration image" width="550"/>
+<img src="docs/img/ams-minutes.png" alt="Alfred set Amphetamine duration image" width="550"/>
 
 - **Keyword:** `ams [duration or time]`
 
