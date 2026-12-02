@@ -1,6 +1,6 @@
 # Amphetamine Dose
 
-Start, stop, and time [Amphetamine](https://apps.apple.com/us/app/amphetamine/id937984704?mt=12) sessions from Alfred.
+Keep your Mac awake with [Amphetamine](https://apps.apple.com/us/app/amphetamine/id937984704?mt=12), indefinitely or for a set time.
 
 > Amphetamine must be installed and running.
 
@@ -46,4 +46,4 @@ Hold <kbd>⌘</kbd> with either command to let the display sleep during the sess
 
 ---
 
-Created by **Pedro Vázquez** (vanstrouble).
+Created by **Pedro Vázquez** (vanstrouble) • [Buy me a coffee](https://ko-fi.com/vanstrouble)
