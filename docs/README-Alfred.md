@@ -41,7 +41,7 @@ Hold <kbd>⌘</kbd> with either command to let the display sleep during the sess
 ## Configuration
 
 - **Time format:** 12-hour (AM/PM) or 24-hour.
-- **Allow display sleep:** let the display sleep by default.
+- **Allow display sleep:** let the display sleep when a session is started with the hotkey.
 - **Notifications:** optionally show a notification when a session starts or ends.
 
 ---
