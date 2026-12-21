@@ -1,8 +1,16 @@
-# <img src="docs/img/dose-logo.png" alt="Amphetamine Dose Alfred Workflow Icon" width="45" align="center"/> Amphetamine Dose | Alfred Workflow
-
-Control the [Amphetamine app](https://apps.apple.com/us/app/amphetamine/id937984704?mt=12) straight from Alfred. Start or stop sessions and set how long your Mac should stay awake, all without lifting your hands from the keyboard.
+<div align="center">
+	<img src="docs/images/dose-logo.png"
+		title="Amphetamine Dose" alt="Amphetamine Dose Icon"
+        width="120"/>
+	<h1>Amphetamine Dose | Alfred Workflow</h1>
+	<p>
+        Keep your Mac awake with <a href="https://apps.apple.com/us/app/amphetamine/id937984704?mt=12">Amphetamine</a>, indefinitely or for a set time.
+	</p>
+</div>
 
 ## Download
+
+<a href='https://ko-fi.com/vanstrouble' target='_blank'><img height='36' align='right' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi1.png?v=3' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
 
 - Available on the Alfred Gallery. [Get it here](https://alfred.app/workflows/vanstrouble/amphetamine-dose/).
 - Download it directly [from GitHub here](https://github.com/vanstrouble/dose-alfred-workflow/releases/latest).
@@ -11,62 +19,54 @@ Control the [Amphetamine app](https://apps.apple.com/us/app/amphetamine/id937984
 
 ## Usage
 
-### Toggle Amphetamine on or off (`dose`)
+### Toggle
 
-<img src="docs/img/dose.png" alt="Alfred toggle Amphetamine image" width="550"/>
+Keeps your Mac awake indefinitely. Run it again to end the session.
 
-Use the `dose` keyword to toggle Amphetamine on or off and prevent macOS from sleeping.
+<img src="docs/images/dose.png" alt="Alfred toggle Amphetamine image" width="550"/>
 
-- **Keyword:** `dose`
+Keyword: `dose`
 
-Hold **Command (⌘)** to allow the display to sleep during the session.
+### Timed sessions
 
-### All-in-one command (`ams`)
+Set a duration or a time of day, or check and end the active session.
 
-<img src="docs/img/ams.png" alt="Alfred toggle Amphetamine image" width="550"/>
+<img src="docs/images/ams-90.png" alt="Alfred toggle Amphetamine image" width="550"/>
 
-The `ams` command lets you keep your Mac awake for a specific duration or until a set time, directly from Alfred. It also shows a clear status indicator so you always know whether a session is active.
+Keyword: `ams`
 
-**Key features:**
-- Flexible input: set minutes, hours, or a specific time (e.g., `ams 15`, `ams 2h`, `ams 9:30pm`).
-- Natural language support for durations and times.
-- Clear status display: see whether Amphetamine is active or inactive at a glance.
+| Command | Result |
+|---|---|
+| `ams 15` | 15 minutes |
+| `ams 2h` | 2 hours |
+| `ams 1 30` | 1 hour and 30 minutes |
+| `ams 9:30` | Until the next 9:30 |
+| `ams 8am` | Until 8:00 AM |
+| `ams 11:40pm` | Until 11:40 PM |
+| `ams i` | Indefinitely |
+| `ams s` | Show session status |
+| `ams d` | End the current session |
 
-<img src="docs/img/ams-minutes.png" alt="Alfred set Amphetamine duration image" width="550"/>
+Both 12-hour and 24-hour formats are supported.
 
-- **Keyword:** `ams [duration or time]`
+Hold `⌘` with either command to let the display sleep during the session.
 
-Hold **Command (⌘)** while using `ams` to allow the display to sleep during the session.
+## Configuration
 
-#### Examples
+- **Time format:** 12-hour (AM/PM) or 24-hour.
+- **Allow display sleep:** let the display sleep when a session is started with the hotkey.
+- **Notifications:** optionally show a notification when a session starts or ends.
 
-| Command       | Description                                        |
-|---------------|----------------------------------------------------|
-| `ams s`       | Shows status, time left, and whether the display can sleep. |
-| `ams d`       | Deactivates the current session.                   |
-| `ams i`       | Keeps your Mac awake indefinitely.                 |
-| `ams 15`      | Keeps your Mac awake for 15 minutes.               |
-| `ams 2h`      | Keeps your Mac awake for 2 hours.                  |
-| `ams 1 30`    | Keeps your Mac awake for 1 hour and 30 minutes.    |
-| `ams 9:30`    | Keeps your Mac awake until the next 9:30.          |
-| `ams 8am`     | Keeps your Mac awake until 8:00 AM.                |
-| `ams 11:40pm` | Keeps your Mac awake until 11:40 PM.               |
+## Implementation notes
 
-The `ams` command supports both 12-hour (AM/PM) and 24-hour time formats.
+This repository contains the script elements used by the Alfred workflow; the Alfred workflow configuration is distributed as part of the release.
 
-## Customization
-
-**Keywords**
-
-Both `dose` and `ams` commands can be customized in the workflow settings. You can modify their keywords or behavior to better suit your needs.
-
-**Time format**
-
-Set to 12-hour (AM/PM) or 24-hour in the workflow settings. This changes how times are shown in notifications and status.
-
-**Hotkeys**
-
-Set hotkeys for quick, direct actions, like toggling Amphetamine or starting a session instantly.
+- [action_process.zsh](src/action_process.zsh) is the unified action processor. It validates and dispatches `indefinite`, `deactivate`, `TIME:HH:MM`, and numeric-duration arguments to Amphetamine through AppleScript.
+- Alfred preferences are read through `alfred_time_format`, `start_notification`, `end_notification`, and `display_sleep_allow`; preserve these variable names and values when changing the workflow configuration.
+- [ams_filter.js](src/ams_filter.js) parses timed-session inputs such as `15`, `2h`, `1 30`, `9:30`, and `8pm`, returning Alfred JSON items and maintaining live session status with JXA.
+- [toggle_filter.zsh](src/toggle_filter.zsh) reads Amphetamine's session state and emits Alfred Script Filter JSON. [toggle_hotkey.zsh](src/toggle_hotkey.zsh) emits an Alfred workflow argument for the hotkey and passes `display_sleep_allow` to the action processor.
+- Amphetamine state uses `session is active` for toggle operations. JXA status codes distinguish no active session (`-3`), an indefinite session (`0`), and a timed session (a positive remaining duration).
+- The Zsh scripts use `/bin/zsh --no-rcs`, while [ams_filter.js](src/ams_filter.js) uses JavaScript for Automation. Preserve the `icon.png` reference and Alfred variable/argument contracts when packaging or modifying these scripts.
 
 ## Acknowledgments
 

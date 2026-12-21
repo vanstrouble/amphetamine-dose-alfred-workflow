@@ -18,7 +18,7 @@ Keyword: `dose`
 
 Set a duration or a time of day, or check and end the active session.
 
-![Timed session command](images/ams.png)
+![Timed session command](images/ams-90.png)
 
 Keyword: `ams`
 
