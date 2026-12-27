@@ -4,7 +4,7 @@
         width="120"/>
 	<h1>Amphetamine Dose | Alfred Workflow</h1>
 	<p>
-        Keep your Mac awake with <a href="https://apps.apple.com/us/app/amphetamine/id937984704?mt=12">Amphetamine</a>, indefinitely or for a set time.
+        Keep your Mac awake with <a href="https://apps.apple.com/us/app/amphetamine/id937984704?mt=12">Amphetamine</a> for a set time, while an app runs, or indefinitely.
 	</p>
 </div>
 
@@ -27,9 +27,9 @@ Keeps your Mac awake indefinitely. Run it again to end the session.
 
 Keyword: `dose`
 
-### Timed sessions
+### Session commands
 
-Set a duration or a time of day, or check and end the active session.
+Start a session, check its status, or end it early.
 
 <img src="docs/images/ams-90.png" alt="Alfred toggle Amphetamine image" width="550"/>
 
@@ -43,11 +43,17 @@ Keyword: `ams`
 | `ams 9:30` | Until the next 9:30 |
 | `ams 8am` | Until 8:00 AM |
 | `ams 11:40pm` | Until 11:40 PM |
+| `ams app` | Choose a running app |
+| `ams app safari` | Search running apps and processes by name |
 | `ams i` | Indefinitely |
 | `ams s` | Show session status |
 | `ams d` | End the current session |
 
 Both 12-hour and 24-hour formats are supported.
+
+With `ams app`, select a result to stay awake until that process exits. Closing a window may leave the app running. Use `ams d` to stop early.
+
+Use Alfred to switch sessions. If you replace the session directly in Amphetamine with another indefinite session, the workflow can’t tell them apart and may end the new one when the selected process exits.
 
 Hold `⌘` with either command to let the display sleep during the session.
 
@@ -61,7 +67,8 @@ Hold `⌘` with either command to let the display sleep during the session.
 
 This repository contains the script elements used by the Alfred workflow; the Alfred workflow configuration is distributed as part of the release.
 
-- [action_process.zsh](src/action_process.zsh) is the unified action processor. It validates and dispatches `indefinite`, `deactivate`, `TIME:HH:MM`, and numeric-duration arguments to Amphetamine through AppleScript.
+- [action_process.zsh](src/action_process.zsh) validates and dispatches `APP:<pid>:<start time>`, `indefinite`, `deactivate`, `TIME:HH:MM`, and numeric-duration arguments.
+- Amphetamine’s AppleScript interface has no app-based start command. The workflow starts an indefinite session and watches the selected process. Package the filter and action together so they share `alfred_workflow_cache`.
 - Alfred preferences are read through `alfred_time_format`, `start_notification`, `end_notification`, and `display_sleep_allow`; preserve these variable names and values when changing the workflow configuration.
 - [ams_filter.js](src/ams_filter.js) parses timed-session inputs such as `15`, `2h`, `1 30`, `9:30`, and `8pm`, returning Alfred JSON items and maintaining live session status with JXA.
 - [toggle_filter.zsh](src/toggle_filter.zsh) reads Amphetamine's session state and emits Alfred Script Filter JSON. [toggle_hotkey.zsh](src/toggle_hotkey.zsh) emits an Alfred workflow argument for the hotkey and passes `display_sleep_allow` to the action processor.
