@@ -5,13 +5,12 @@
 // Inspired by cfs_filter.js
 
 ObjC.import("Foundation");
-ObjC.import("stdlib");
 
 // --- Globals ---
 
 // Alfred preferences
-const TIME_FORMAT = $.getenv("alfred_time_format") || "0"; // "0" = 12-hour, "1" = 24-hour
-const DISPLAY_SLEEP_ALLOW = $.getenv("display_sleep_allow") === "true";
+const environment = $.NSProcessInfo.processInfo.environment;
+const TIME_FORMAT = ObjC.unwrap(environment.objectForKey("alfred_time_format")) || "0"; // "0" = 12-hour, "1" = 24-hour
 
 // --- Amphetamine Interaction ---
 
@@ -39,6 +38,15 @@ function checkStatus() {
         }
 
         if (timeRemaining === 0) { // Indefinite session
+            const cache = ObjC.unwrap(environment.objectForKey("alfred_workflow_cache"));
+            if (cache) {
+                const session = ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(
+                    `${cache}/app-session`, $.NSUTF8StringEncoding, null));
+                const pid = session && session.split("\n", 1)[0];
+                if (/^[1-9]\d*$/.test(pid)) {
+                    return `Amphetamine active while PID ${pid} is running|Ends when the process exits${displaySleepInfo}|false`;
+                }
+            }
             return `Amphetamine active indefinitely|Session running indefinitely${displaySleepInfo}|false`;
         }
 
@@ -251,7 +259,7 @@ function parseAMPMFormat(part) {
 
 // --- Alfred JSON Output ---
 
-function createAlfredResponse(title, subtitle, arg, needsRerun = false, allowMods = true, valid = true) {
+function createAlfredItem(title, subtitle, arg, allowMods = true, valid = true) {
 	const item = {
 		title: title,
 		subtitle: subtitle,
@@ -271,8 +279,12 @@ function createAlfredResponse(title, subtitle, arg, needsRerun = false, allowMod
 		};
 	}
 
+	return item;
+}
+
+function createAlfredResponse(title, subtitle, arg, needsRerun = false, allowMods = true, valid = true) {
 	const response = {
-		items: [item],
+		items: [createAlfredItem(title, subtitle, arg, allowMods, valid)],
 	};
 
 	if (needsRerun) {
@@ -280,6 +292,37 @@ function createAlfredResponse(title, subtitle, arg, needsRerun = false, allowMod
 	}
 
 	return JSON.stringify(response);
+}
+
+function appResults(query) {
+	ObjC.import("AppKit");
+	const apps = new Map();
+	for (const app of ObjC.unwrap($.NSWorkspace.sharedWorkspace.runningApplications)) {
+		if (app.activationPolicy === $.NSApplicationActivationPolicyRegular) {
+			apps.set(String(app.processIdentifier), ObjC.unwrap(app.localizedName));
+		}
+	}
+
+	const host = Application.currentApplication();
+	host.includeStandardAdditions = true;
+	// One snapshot for both identity and name; comm excludes command-line arguments.
+	const processes = host.doShellScript("LC_ALL=C /bin/ps -ww -U $(/usr/bin/id -u) -o pid=,lstart=,comm=", { alteringLineEndings: false });
+	const items = [];
+	for (const row of processes.split("\n")) {
+		const match = row.match(/^\s*(\d+)\s+(.{24})\s+(.+)$/);
+		if (!match) continue;
+		const [, pid, start, path] = match;
+		if (!query && !apps.has(pid)) continue;
+		const executable = path.slice(path.lastIndexOf("/") + 1);
+		const name = apps.get(pid) || executable;
+		if (query && !name.toLowerCase().includes(query) && !executable.toLowerCase().includes(query)) continue;
+		items.push(createAlfredItem(name, `Keep awake while running • PID ${pid}`, `APP:${pid}:${start}`));
+	}
+	if (!items.length) {
+		return createAlfredResponse("No matching apps or processes", "Type a running app or process name after 'app'", "0", false, false, false);
+	}
+	items.sort((a, b) => a.title.localeCompare(b.title));
+	return JSON.stringify({ items });
 }
 
 function generateOutput(inputResult) {
@@ -345,5 +388,7 @@ function generateOutput(inputResult) {
 function run(argv) {
     // The input from Alfred is the first argument.
 	const input = argv[0] || "";
+	const app = input.trim().match(/^app(?:\s+(.+))?$/i);
+	if (app) return appResults((app[1] || "").toLowerCase());
 	return generateOutput(parseInput(input));
 }
